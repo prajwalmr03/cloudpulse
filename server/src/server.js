@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import express from 'express';
 import cors from 'cors';
 import { connectDB } from './config/db.js';
@@ -7,7 +8,13 @@ app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
 
 // Test route to check the server is running
-app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+app.get('/api/health', (req, res) => {
+  const dbUp = mongoose.connection.readyState === 1;
+  res.status(dbUp ? 200 : 503).json({
+    status: dbUp ? 'ok' : 'degraded',
+    database: dbUp ? 'connected' : 'disconnected',
+  });
+});
 
 // Runs when no route matches
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
@@ -24,7 +31,13 @@ app.use((err, req, res, next) => {
 try {
   await connectDB();
   const port = process.env.PORT || 5000;
-  app.listen(port, () => console.log(`API running on port ${port}`));
+    app.listen(port, (error) => {
+    if (error) {
+      console.error('Server failed to start:', error.message);
+      process.exit(1);
+    }
+    console.log(`API running on port ${port}`);
+  });
 } catch (error) {
   console.error('Database connection failed:', error.message);
   process.exit(1);
