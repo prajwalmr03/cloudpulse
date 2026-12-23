@@ -9,3 +9,13 @@
 **Outcome:** I fixed both issues (code written with help from another AI assistant). The second server now fails with EADDRINUSE, and /api/health reports the database as connected.
 
 **Not done yet:** Graceful shutdown and MONGO_URI validation. The disconnected database case is untested.
+
+## Activity 2: Review of incident creation and status rules
+
+**What I asked Code0:** Find bugs and edge cases in incidentController.js and statusRules.js without changing the code.
+
+**What I verified:** Sending the status "Bogus" returned 409 instead of 400.
+
+**Outcome:** I added a check for unknown statuses (code written with help from another AI assistant). The same request now returns 400 with the list of allowed statuses.
+
+**Still open:** The duplicate incident message is unclear. The incident and service status can get out of sync if the second save fails, because I don't use transactions.

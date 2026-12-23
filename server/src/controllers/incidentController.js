@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import Incident from '../models/Incident.js';
+import Incident, { STATUSES } from '../models/Incident.js';
 import Service from '../models/Service.js';
 import { canMove } from '../services/statusRules.js';
 
@@ -55,6 +55,9 @@ export const updateStatus = async (req, res) => {
     return res.status(400).json({ message: 'A valid incident id and a note are required' });
   }
 
+    if (!STATUSES.includes(status)) {
+    return res.status(400).json({ message: `Status must be one of: ${STATUSES.join(', ')}` });
+  }
   const current = await Incident.findById(id);
   if (!current) return res.status(404).json({ message: 'Incident not found' });
 
