@@ -4,6 +4,7 @@ import authRoutes from './routes/authRoutes.js';
 import mongoose from 'mongoose';
 import express from 'express';
 import cors from 'cors';
+import { startHealthChecker } from './services/healthChecker.js';
 import { connectDB } from './config/db.js';
 
 const app = express();
@@ -50,6 +51,7 @@ try {
       process.exit(1);
     }
     console.log(`API running on port ${port}`);
+    startHealthChecker();
   });
 } catch (error) {
   console.error('Database connection failed:', error.message);
