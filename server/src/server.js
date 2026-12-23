@@ -1,3 +1,4 @@
+import authRoutes from './routes/authRoutes.js';
 import mongoose from 'mongoose';
 import express from 'express';
 import cors from 'cors';
@@ -15,7 +16,7 @@ app.get('/api/health', (req, res) => {
     database: dbUp ? 'connected' : 'disconnected',
   });
 });
-
+app.use('/api/auth', authRoutes);
 // Runs when no route matches
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
 
