@@ -32,7 +32,9 @@ export const createIncident = async (req, res) => {
 
   const service = await Service.findById(serviceId);
   if (!service) return res.status(404).json({ message: 'Service not found' });
-
+  if (await Incident.exists({ service: serviceId, isOpen: true })) {
+    return res.status(409).json({ message: 'This service already has an open incident' });
+  }
   // The database index rejects a second open incident for the same service
   const incident = await Incident.create({
     service: serviceId,

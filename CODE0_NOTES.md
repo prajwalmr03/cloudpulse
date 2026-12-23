@@ -18,4 +18,6 @@
 
 **Outcome:** I added a check for unknown statuses (code written with help from another AI assistant). The same request now returns 400 with the list of allowed statuses.
 
-**Still open:** The duplicate incident message is unclear. The incident and service status can get out of sync if the second save fails, because I don't use transactions.
+**Also fixed:** A duplicate incident returned "This record already exists". It now returns "This service already has an open incident".
+
+**Still open:** The incident and service status can get out of sync if the second save fails, because I don't use transactions.
