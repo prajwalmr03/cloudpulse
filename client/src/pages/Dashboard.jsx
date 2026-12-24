@@ -1,13 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
+import { AddService, ReportIncident } from '../components/Forms.jsx';
 
 export default function Dashboard() {
   const [services, setServices] = useState(null);
   const [incidents, setIncidents] = useState([]);
   const [error, setError] = useState('');
+  const [role, setRole] = useState('');
+  const [version, setVersion] = useState(0);
+  const refresh = () => setVersion((v) => v + 1);
   const navigate = useNavigate();
-
+  useEffect(() => {
+    api('/auth/me')
+      .then((user) => setRole(user.role))
+      .catch((err) => setError(err.message));
+  }, []);
   useEffect(() => {
     const load = () =>
       Promise.all([api('/services'), api('/incidents')])
@@ -21,7 +29,7 @@ export default function Dashboard() {
     load();
     const timer = setInterval(load, 10000); // refresh every 10 seconds
     return () => clearInterval(timer);
-  }, []);
+    }, [version]);
 
   const logout = () => {
     localStorage.removeItem('token');
@@ -51,7 +59,8 @@ export default function Dashboard() {
               <span className={`badge ${service.status}`}>{service.status}</span>
             </div>
           ))}
-
+                    {role === 'Admin' && <AddService onSaved={refresh} />}
+          <ReportIncident services={services} onSaved={refresh} />
           <h2>Incidents</h2>
           {incidents.length === 0 && <p>No incidents yet.</p>}
           {incidents.map((incident) => (
