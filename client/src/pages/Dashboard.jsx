@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 
 export default function Dashboard() {
@@ -57,7 +57,7 @@ export default function Dashboard() {
           {incidents.map((incident) => (
             <div className="row" key={incident._id}>
               <div>
-                <strong>{incident.title}</strong>
+                <Link to={`/incidents/${incident._id}`}><strong>{incident.title}</strong></Link>
                 <div className="muted">
                   {incident.service?.name} · {incident.severity} · {incident.source}
                 </div>
