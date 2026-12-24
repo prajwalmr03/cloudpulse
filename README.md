@@ -2,6 +2,12 @@
 
 Service health and incident post-mortem tracker.
 
+## Screenshots
+
+![Dashboard](docs/dashboard.png)
+
+![Incident with timeline and post-mortem](docs/incident.png)
+
 ## Features
 - Login with JWT, with Admin and Engineer roles
 - Health checks every 30 seconds; 3 failures in a row open an incident
