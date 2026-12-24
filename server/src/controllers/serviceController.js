@@ -4,9 +4,21 @@ import Incident from '../models/Incident.js';
 
 export const listServices = async (req, res) => {
   const services = await Service.find().sort({ name: 1 });
-  res.json(services);
-};
 
+  // Average time from opening to resolving, grouped by service
+  const stats = await Incident.aggregate([
+    { $match: { status: 'Resolved' } },
+    { $group: { _id: '$service', avgMs: { $avg: { $subtract: ['$resolvedAt', '$createdAt'] } } } },
+  ]);
+  const averages = new Map(stats.map((s) => [String(s._id), Math.round(s.avgMs / 60000)]));
+
+  res.json(
+    services.map((service) => ({
+      ...service.toObject(),
+      avgResolveMinutes: averages.get(String(service._id)) ?? null,
+    }))
+  );
+};
 export const createService = async (req, res) => {
   // Take only these two fields, so nobody can set the status by hand
   const { name, url } = req.body ?? {};

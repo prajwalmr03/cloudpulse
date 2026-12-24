@@ -55,6 +55,10 @@ export default function Dashboard() {
               <div>
                 <strong>{service.name}</strong>
                 <div className="muted">{service.url}</div>
+                <div className="muted">
+  Average time to resolve:{' '}
+  {service.avgResolveMinutes === null ? 'No data yet' : `${service.avgResolveMinutes} min`}
+</div>
               </div>
               <span className={`badge ${service.status}`}>{service.status}</span>
             </div>
