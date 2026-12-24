@@ -4,14 +4,16 @@ import { api } from '../api/client.js';
 
 export default function Dashboard() {
   const [services, setServices] = useState(null);
+  const [incidents, setIncidents] = useState([]);
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
     const load = () =>
-      api('/services')
-        .then((data) => {
-          setServices(data);
+      Promise.all([api('/services'), api('/incidents')])
+        .then(([serviceData, incidentData]) => {
+          setServices(serviceData);
+          setIncidents(incidentData);
           setError('');
         })
         .catch((err) => setError(err.message));
@@ -35,17 +37,36 @@ export default function Dashboard() {
 
       {error && <p className="error">{error}</p>}
       {!services && !error && <p>Loading...</p>}
-      {services?.length === 0 && <p>No services yet.</p>}
 
-      {services?.map((service) => (
-        <div className="row" key={service._id}>
-          <div>
-            <strong>{service.name}</strong>
-            <div className="muted">{service.url}</div>
-          </div>
-          <span className={`badge ${service.status}`}>{service.status}</span>
-        </div>
-      ))}
+      {services && (
+        <>
+          <h2>Services</h2>
+          {services.length === 0 && <p>No services yet.</p>}
+          {services.map((service) => (
+            <div className="row" key={service._id}>
+              <div>
+                <strong>{service.name}</strong>
+                <div className="muted">{service.url}</div>
+              </div>
+              <span className={`badge ${service.status}`}>{service.status}</span>
+            </div>
+          ))}
+
+          <h2>Incidents</h2>
+          {incidents.length === 0 && <p>No incidents yet.</p>}
+          {incidents.map((incident) => (
+            <div className="row" key={incident._id}>
+              <div>
+                <strong>{incident.title}</strong>
+                <div className="muted">
+                  {incident.service?.name} · {incident.severity} · {incident.source}
+                </div>
+              </div>
+              <span className={`badge ${incident.status}`}>{incident.status}</span>
+            </div>
+          ))}
+        </>
+      )}
     </main>
   );
 }
